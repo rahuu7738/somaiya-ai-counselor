@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "functions": {
+    "index.py": {
+      "includeFiles": "somaiya_courses.xlsx",
+      "maxDuration": 60
+    }
+  }
+}
