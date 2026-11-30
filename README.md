@@ -3,12 +3,12 @@
 An AI-powered course guidance chatbot for prospective students of Somaiya Vidyavihar University. Built with Python, Flask, Google Gemini, and a structured Excel course dataset.
 
 <p align="center">
-  <a href="https://render.com/deploy?repo=https://github.com/rahuu7738/somaiya-ai-counselor">
-    <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" />
+  <a href="https://vercel.com/new">
+    <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Vercel" />
   </a>
 </p>
 
-> **Live demo:** The public **Test Project** button will be added here after the first deployment is completed and the live URL is verified. Use the Deploy to Render button above to create the service.
+> **Live demo:** The public **Test Project** button will be added here after the first deployment is completed and the live URL is verified. Use the Deploy to Vercel button above, or import the repository at https://vercel.com/new.
 
 ## Overview
 
@@ -23,7 +23,7 @@ Somaiya AI Counselor provides a conversational interface for students exploring 
 - **Per-session chat state** with a three-warning communication policy.
 - **REST API** with chat and health-check endpoints.
 - **Responsive chat interface** built with HTML, CSS, and JavaScript.
-- **Production deployment setup** using Gunicorn and a Render Blueprint.
+- **Production deployment setup** using Gunicorn and a Vercel Blueprint.
 
 ## Technology Stack
 
@@ -36,7 +36,7 @@ Somaiya AI Counselor provides a conversational interface for students exploring 
 | Pandas / OpenPyXL | Read the Excel course dataset |
 | HTML / CSS / JavaScript | Chat interface |
 | python-dotenv | Local environment configuration |
-| Render | Cloud hosting blueprint |
+| Vercel | Cloud hosting blueprint |
 
 ## Architecture
 
@@ -68,7 +68,8 @@ somaiya-ai-counselor/
 ├── index.html              # Responsive chat UI and browser-side API calls
 ├── somaiya_courses.xlsx    # Course dataset used as model context
 ├── requirements.txt        # Python dependencies, including Gunicorn
-├── render.yaml             # Render service, start command, health check
+├── index.py                # Vercel entry point for the Flask app
+├── public/index.html       # Static chatbot interface
 ├── .gitignore              # Excludes secrets and local environment
 └── README.md               # Project documentation
 ```
@@ -122,22 +123,19 @@ python chatbot.py
 
 Open [http://localhost:5000](http://localhost:5000). Flask serves the interface and API from the same origin.
 
-## Deploy to Render
+## Deploy to Vercel (Free Hobby plan)
 
-1. Click the **Deploy to Render** button at the top of this README and sign in to Render.
-2. Review the service created from `render.yaml`.
-3. In the service's environment settings, add `API_KEY` with your Google Gemini API key. Do not put the key in GitHub or `render.yaml`.
-4. Deploy the service and wait for the build to finish.
-5. Open the Render service URL. Check that `/health` returns JSON with `"status":"running"` and `"ai_configured":true`.
-6. Send a test message in the chat UI to verify Gemini responses.
+1. Open [Vercel New Project](https://vercel.com/new) and sign in with GitHub.
+2. Import `rahuu7738/somaiya-ai-counselor`.
+3. Keep the detected Flask framework and default build settings. Do not add a custom build or start command.
+4. Add an Environment Variable named `API_KEY` with your Google Gemini API key. Never put the key in GitHub or the README.
+5. Click **Deploy** and wait for the build to finish.
+6. Open the generated `*.vercel.app` URL. Check `/health` returns `status: running` and `ai_configured: true`.
+7. Send a test message in the chat UI to verify Gemini responses.
 
-After the public URL has been tested, replace the demo placeholder at the top of this README with:
+The Vercel Hobby plan is free for personal, non-commercial projects within its usage limits. See [current Hobby plan limits](https://vercel.com/docs/plans/hobby). If Vercel asks for a payment method or upgrade, do not pay; stop and check the prompt.
 
-```markdown
-[![Test Project](https://img.shields.io/badge/Live%20Demo-Test%20Project-B7202E?style=for-the-badge)](YOUR_VERIFIED_RENDER_URL)
-```
-
-Free hosting may sleep when inactive, so the first request after a period of inactivity can take longer.
+The public **Test Project** badge will be added only after the deployed chatbot has been tested successfully.
 
 ## API Endpoints
 
@@ -150,13 +148,13 @@ Free hosting may sleep when inactive, so the first request after a period of ina
 Example health check:
 
 ```bash
-curl https://YOUR_RENDER_SERVICE_URL/health
+curl https://YOUR_VERCEL_URL/health
 ```
 
 Example chat request:
 
 ```bash
-curl -X POST https://YOUR_RENDER_SERVICE_URL/chat \
+curl -X POST https://YOUR_VERCEL_URL/chat \
   -H "Content-Type: application/json" \
   -d '{"message":"I studied Science. What courses can I explore?","session_id":"demo-session"}'
 ```
