@@ -345,7 +345,7 @@
   </div>
 
   <script>
-    const BACKEND_URL = 'http://localhost:5000/chat';
+    const BACKEND_URL = '/chat';
     let isOpen = false;
     let initialized = false;
     const sessionId = 'session_' + Math.random().toString(36).substr(2, 9);
@@ -368,8 +368,15 @@
       return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;',
+        '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
     function formatText(text) {
-      return text
+      return escapeHtml(text)
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
         .replace(/^\s*[\*\-]\s+/gm, '• ')
