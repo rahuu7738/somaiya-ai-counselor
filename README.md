@@ -1,105 +1,101 @@
 # Somaiya AI Counselor
 
-An AI-powered university course guidance chatbot built for Somaiya Vidyavihar University, Mumbai, using Google Gemini, Python and Flask.
-
-<!-- Add the deployed application URL here after deployment -->
-<!-- Live Demo: https://your-deployed-app-url -->
+An AI-powered course guidance chatbot for prospective students of Somaiya Vidyavihar University. Built with Python, Flask, Google Gemini, and a structured Excel course dataset.
 
 <p align="center">
-  <strong>AI-Powered Course Discovery | Gemini API | Flask | Python</strong>
+  <a href="https://render.com/deploy?repo=https://github.com/rahuu7738/somaiya-ai-counselor">
+    <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" />
+  </a>
 </p>
+
+> **Live demo:** The public **Test Project** button will be added here after the first deployment is completed and the live URL is verified. Use the Deploy to Render button above to create the service.
 
 ## Overview
 
-Somaiya AI Counselor is an AI-powered virtual university counselor designed to help prospective students explore courses and receive relevant academic guidance.
-
-The application uses university course information stored in an Excel database and Google Gemini to generate conversational responses.
-
-It also provides guidance on scholarships, anti-ragging policies, accessibility facilities and general university inquiries.
+Somaiya AI Counselor provides a conversational interface for students exploring university courses. It uses course information stored in `somaiya_courses.xlsx` as context for Gemini-powered responses, and also answers predefined questions about scholarships, anti-ragging, accessibility, and admissions contacts.
 
 ## Key Features
 
-- **AI-Powered Counseling:** Conversational guidance using Google Gemini.
-- **Course Discovery:** Retrieves university course information from an Excel database.
-- **Course Recommendations:** Suggests relevant courses based on student interests.
-- **Fee Information:** Formats course fee information into an understandable structure.
-- **Scholarship Guidance:** Provides information about available scholarship categories and contacts.
-- **Anti-Ragging Assistance:** Provides university and national anti-ragging contact information.
-- **Accessibility Information:** Shares information about campus accessibility facilities.
-- **Session Management:** Maintains individual chat sessions and warning counts.
-- **Abusive Language Detection:** Includes a three-warning communication policy.
-- **REST API:** Flask endpoints for chat communication and server health checks.
+- **AI-powered counseling** using Google Gemini.
+- **Course discovery** grounded in the university course spreadsheet.
+- **Fee formatting** for course fee information stored in the dataset.
+- **University guidance** for scholarships, anti-ragging, accessibility, and admissions.
+- **Per-session chat state** with a three-warning communication policy.
+- **REST API** with chat and health-check endpoints.
+- **Responsive chat interface** built with HTML, CSS, and JavaScript.
+- **Production deployment setup** using Gunicorn and a Render Blueprint.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Backend programming |
-| Google Gemini API | AI-powered responses |
-| Flask | Backend web server |
-| Flask-CORS | Cross-origin communication |
-| Pandas | University course data processing |
-| OpenPyXL | Excel data reading |
-| HTML, CSS, JavaScript | Frontend interface |
-| Python-dotenv | Environment variable management |
+| Python | Backend application |
+| Google Gemini API | Conversational AI |
+| Flask | Web server and REST API |
+| Gunicorn | Production WSGI server |
+| Pandas / OpenPyXL | Read the Excel course dataset |
+| HTML / CSS / JavaScript | Chat interface |
+| python-dotenv | Local environment configuration |
+| Render | Cloud hosting blueprint |
 
-## Project Architecture
+## Architecture
 
 ```text
-                  STUDENT
-                     |
-                     v
-                index.html
-                     |
-                     v
-               Flask Backend
-                chatbot.py
-                     |
-          +----------+----------+
-          |                     |
-          v                     v
-    Excel Database         Gemini API
- somaiya_courses.xlsx     AI Responses
-          |                     |
-          +----------+----------+
-                     |
-                     v
-              Chat Response
+Student browser
+     |
+     v
+Flask serves index.html
+     |
+     v
+POST /chat  --------------------> Google Gemini API
+     |                                  ^
+     v                                  |
+Course context <--- somaiya_courses.xlsx
+     |
+     v
+JSON response to browser
+
+GET /health  ---> service status and course count
 ```
+
+The frontend calls the relative `/chat` endpoint. This lets the same code work locally and on the deployed domain without hardcoding localhost or a separate API host.
 
 ## Project Structure
 
 ```text
-somaiya_bot/
-│
-├── chatbot.py              # Flask backend and Gemini integration
-├── index.html              # Chatbot frontend
-├── somaiya_courses.xlsx    # University course database
-├── requirements.txt        # Python dependencies
-├── .gitignore              # Excluded files
-├── .env                    # Private API key (not committed)
+somaiya-ai-counselor/
+├── chatbot.py              # Flask routes, Gemini integration, sessions
+├── index.html              # Responsive chat UI and browser-side API calls
+├── somaiya_courses.xlsx    # Course dataset used as model context
+├── requirements.txt        # Python dependencies, including Gunicorn
+├── render.yaml             # Render service, start command, health check
+├── .gitignore              # Excludes secrets and local environment
 └── README.md               # Project documentation
 ```
 
-## Getting Started
+## Run Locally
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/rahuu7738/somaiya-ai-counselor
-cd somaiya_bot
+git clone https://github.com/rahuu7738/somaiya-ai-counselor.git
+cd somaiya-ai-counselor
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows:
+Windows PowerShell:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+python -m venv .venv
+.venv\\Scripts\\Activate.ps1
+```
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
 ### 3. Install dependencies
@@ -108,92 +104,102 @@ Activate it on Windows:
 pip install -r requirements.txt
 ```
 
-### 4. Configure the Gemini API key
+### 4. Configure your Gemini API key
 
-Create a `.env` file in the project root directory:
+Create a `.env` file in the project root:
 
 ```env
 API_KEY=your_gemini_api_key
 ```
 
-Obtain an API key through [Google AI Studio](https://aistudio.google.com/).
+Get a key from [Google AI Studio](https://aistudio.google.com/). Never commit `.env`, paste the key into source code, or share it publicly.
 
-Never upload your `.env` file or expose your API key publicly.
-
-### 5. Run the application
+### 5. Start the application
 
 ```bash
 python chatbot.py
 ```
 
-The backend will start at:
+Open [http://localhost:5000](http://localhost:5000). Flask serves the interface and API from the same origin.
 
-`http://localhost:5000`
+## Deploy to Render
 
-Open `index.html` in your browser to access the chatbot interface.
+1. Click the **Deploy to Render** button at the top of this README and sign in to Render.
+2. Review the service created from `render.yaml`.
+3. In the service's environment settings, add `API_KEY` with your Google Gemini API key. Do not put the key in GitHub or `render.yaml`.
+4. Deploy the service and wait for the build to finish.
+5. Open the Render service URL. Check that `/health` returns JSON with `"status":"running"` and `"ai_configured":true`.
+6. Send a test message in the chat UI to verify Gemini responses.
+
+After the public URL has been tested, replace the demo placeholder at the top of this README with:
+
+```markdown
+[![Test Project](https://img.shields.io/badge/Live%20Demo-Test%20Project-B7202E?style=for-the-badge)](YOUR_VERIFIED_RENDER_URL)
+```
+
+Free hosting may sleep when inactive, so the first request after a period of inactivity can take longer.
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/chat` | Sends a message and receives an AI-generated response |
-| GET | `/health` | Checks server status and loaded course count |
+| GET | `/` | Serves the chatbot frontend |
+| POST | `/chat` | Accepts a message and returns a chatbot response |
+| GET | `/health` | Returns service status, loaded course count, and AI configuration status |
 
-### Example Health Check
+Example health check:
 
-```http
-GET http://localhost:5000/health
+```bash
+curl https://YOUR_RENDER_SERVICE_URL/health
+```
+
+Example chat request:
+
+```bash
+curl -X POST https://YOUR_RENDER_SERVICE_URL/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"I studied Science. What courses can I explore?","session_id":"demo-session"}'
 ```
 
 ## Code Navigation Guide
 
-Use this guide to quickly locate important implementation sections during development and technical interviews.
-
-| Code Location | Implementation |
+| File / Function | What to understand or modify |
 |---|---|
-| [Lines 1–9](chatbot.py#L1-L9) | Imports and dependencies |
-| [Lines 11–26](chatbot.py#L11-L26) | Environment configuration and Excel loading |
-| [Lines 29–57](chatbot.py#L29-L57) | Course fee formatting |
-| [Lines 59–69](chatbot.py#L59-L69) | Converting course data into text |
-| [Lines 71–161](chatbot.py#L71-L161) | Gemini system instructions and counseling rules |
-| [Lines 163–214](chatbot.py#L163-L214) | Abusive language detection |
-| [Lines 216–237](chatbot.py#L216-L237) | Flask configuration and session management |
-| [Lines 239–293](chatbot.py#L239-L293) | Main chat API, Gemini responses and error handling |
-| [Lines 294–296](chatbot.py#L294-L296) | Health-check API |
-| [Lines 298–308](chatbot.py#L298-L308) | Application startup |
+| `chatbot.py` — configuration | Environment variables and Gemini client |
+| `format_fees()` | How fee values are formatted |
+| `df_to_text()` | How spreadsheet rows become course context |
+| `SYSTEM_PROMPT` | Counselor role, response rules, and university guidance |
+| `ABUSIVE_WORDS` / `contains_abuse()` | Basic word-list moderation |
+| `get_session()` | Per-browser conversation state |
+| `home()` | Serves the frontend page |
+| `chat_endpoint()` | Validates requests and communicates with Gemini |
+| `health()` | Deployment health check |
+| `index.html` | UI styling, chat interactions, and relative API URL |
+| `somaiya_courses.xlsx` | Course records used by the chatbot |
 
-### Important Development Areas
+## Security and Deployment Notes
 
-- To change AI behavior or counseling instructions: edit `SYSTEM_PROMPT`.
-- To change university course information: update `somaiya_courses.xlsx`.
-- To change fee formatting: edit `format_fees()`.
-- To modify abuse detection: edit `ABUSIVE_WORDS` and `contains_abuse()`.
-- To change chat session behavior: edit `get_session()`.
-- To modify API request handling: edit `chat_endpoint()`.
-- To modify the frontend: edit `index.html`.
+- Keep the Gemini API key in a local `.env` file or the hosting provider's secret environment variables.
+- The repository ignores `.env`, virtual environments, and Python cache files.
+- The app returns a generic error to the browser rather than exposing raw provider exceptions.
+- The in-memory session store is suitable for a small demo, not a horizontally scaled production service. Multiple instances or restarts will not share/persist conversations.
+- The course dataset should be checked for accuracy and updated by the project maintainer.
 
 ## Future Enhancements
 
-- Deploy the application for public access.
-- Improve course search and filtering.
-- Add student-specific conversation history.
-- Introduce a more structured course recommendation system.
-- Improve API security and production deployment configuration.
-
-## Security
-
-- API credentials are stored in environment variables.
-- `.env` and virtual environment directories are excluded from version control.
-- Never commit private credentials or API keys.
+- Persist conversations using a database.
+- Add structured course filters and deterministic course lookup.
+- Add automated backend tests and request rate limiting.
+- Add analytics for unanswered student questions.
+- Improve deployment monitoring and production session storage.
 
 ## Author
 
-**Rahul Pal**
-
+**Rahul Pal**  
 MSc Computer Science | Aspiring AI Engineer
 
-[GitHub](https://github.com/YOUR_GITHUB_USERNAME) | [LinkedIn](https://www.linkedin.com/in/rahul-pal-99878b34b/)
+[GitHub](https://github.com/rahuu7738) · [LinkedIn](https://www.linkedin.com/in/rahul-pal-99878b34b/)
 
 ---
 
-*Developed as an academic project to explore AI-powered university counseling and conversational applications.*
+*Academic project exploring AI-powered university counseling and conversational applications.*
