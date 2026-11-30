@@ -1,6 +1,8 @@
 # Somaiya AI Counselor
 
-An AI-powered course guidance chatbot for prospective students of Somaiya Vidyavihar University. Built with Python, Flask, Google Gemini, and a structured Excel course dataset.
+**Project Type: NLP-Based Conversational Chatbot**
+
+An NLP-based AI course guidance chatbot for prospective students of Somaiya Vidyavihar University. It processes natural-language student queries and generates conversational course guidance using Google Gemini, with Python, Flask, and a structured Excel course dataset.
 
 <p align="center">
   <a href="https://somaiya-ai-counselor.vercel.app/">
@@ -16,11 +18,12 @@ An AI-powered course guidance chatbot for prospective students of Somaiya Vidyav
 
 ## Overview
 
-Somaiya AI Counselor provides a conversational interface for students exploring university courses. It uses course information stored in `somaiya_courses.xlsx` as context for Gemini-powered responses, and also answers predefined questions about scholarships, anti-ragging, accessibility, and admissions contacts.
+Somaiya AI Counselor is an NLP-based conversational project that lets students explore university courses using natural-language queries. It uses course information stored in `somaiya_courses.xlsx` as context for Gemini-powered responses, and also answers predefined questions about scholarships, anti-ragging, accessibility, and admissions contacts.
 
 ## Key Features
 
-- **AI-powered counseling** using Google Gemini.
+- **NLP-based conversational interface** for understanding and responding to student queries in natural language.
+- **AI-powered counseling** using Google Gemini for natural-language response generation.
 - **Course discovery** grounded in the university course spreadsheet.
 - **Fee formatting** for course fee information stored in the dataset.
 - **University guidance** for scholarships, anti-ragging, accessibility, and admissions.
