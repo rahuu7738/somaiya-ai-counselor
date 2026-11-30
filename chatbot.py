@@ -243,7 +243,7 @@ def get_session(session_id):
 
 @app.route('/', methods=['GET'])
 def home():
-    return send_from_directory(BASE_DIR, 'index.html')
+    return send_from_directory(BASE_DIR / 'public', 'index.html')
 
 @app.route('/chat', methods=['POST'])
 def chat_endpoint():
