@@ -1,33 +1,30 @@
 from google import genai
 from google.genai import types
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from dotenv import load_dotenv
 import pandas as pd
 import re
 import os
 import time
+from pathlib import Path
 
 # ============================================================
 # CONFIGURATION
 # ============================================================
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
 API_KEY = os.getenv("API_KEY")
-
-if not API_KEY:
-    raise ValueError("API_KEY not found. Please check your .env file.")
-
-client = genai.Client(api_key=API_KEY)
+client = genai.Client(api_key=API_KEY) if API_KEY else None
 
 # ============================================================
 # LOAD UNIVERSITY DATA
 # ============================================================
-excel_path = "somaiya_courses.xlsx"
+excel_path = BASE_DIR / "somaiya_courses.xlsx"
 
-if not os.path.exists(excel_path):
-    print("❌ Excel file not found! Place somaiya_courses.xlsx in the same folder as chatbot.py")
-    exit()
+if not excel_path.exists():
+    raise FileNotFoundError("somaiya_courses.xlsx must be present beside chatbot.py")
 
 df = pd.read_excel(excel_path)
 print(f"✅ Loaded {len(df)} courses from Excel.\n")
@@ -229,6 +226,8 @@ CORS(app)
 sessions = {}
 
 def get_session(session_id):
+    if client is None:
+        raise RuntimeError("The Gemini API key is not configured on the server.")
     if session_id not in sessions:
         sessions[session_id] = {
             'chat': client.chats.create(
@@ -242,14 +241,23 @@ def get_session(session_id):
         }
     return sessions[session_id]
 
+@app.route('/', methods=['GET'])
+def home():
+    return send_from_directory(BASE_DIR, 'index.html')
+
 @app.route('/chat', methods=['POST'])
 def chat_endpoint():
-    data = request.get_json()
-    message = data.get('message', '').strip()
-    session_id = data.get('session_id', 'default')
+    data = request.get_json(silent=True) or {}
+    message = data.get('message', '')
+    if not isinstance(message, str):
+        return jsonify({'error': 'Message must be text.'}), 400
+    message = message.strip()
+    session_id = str(data.get('session_id', 'default'))[:100]
 
     if not message:
         return jsonify({'reply': '', 'terminated': False})
+    if client is None:
+        return jsonify({'reply': 'The AI service is not configured yet. Please try again later.', 'terminated': False}), 503
 
     session = get_session(session_id)
 
@@ -273,7 +281,7 @@ def chat_endpoint():
     for attempt in range(3):
         try:
             response = session['chat'].send_message(message)
-            reply = response.text.strip()
+            reply = (response.text or '').strip()
 
             if "⚠️ Warning" in reply:
                 session['warnings'] += 1
@@ -295,11 +303,16 @@ def chat_endpoint():
                         'terminated': False
                     })
             else:
-                return jsonify({'reply': f'⚠️ Error: {error}', 'terminated': False})
+                print(f'Gemini request failed: {error}')
+                return jsonify({'reply': '⚠️ The AI service is temporarily unavailable. Please try again shortly.', 'terminated': False}), 502
 
 @app.route('/health', methods=['GET'])
 def health():
-    return jsonify({'status': 'running', 'courses_loaded': len(df)})
+    return jsonify({
+        'status': 'running',
+        'courses_loaded': len(df),
+        'ai_configured': client is not None
+    })
 
 # ============================================================
 # MAIN — starts Flask web server
@@ -309,6 +322,6 @@ if __name__ == '__main__':
     print("   Somaiya Vidyavihar University — Chatbot Server")
     print("=" * 57)
     print("✅ Server running at http://localhost:5000")
-    print("📂 Open index.html in your browser to chat!")
+    print("🌐 Open http://localhost:5000 to use the chatbot.")
     print("🛑 Press Ctrl+C to stop the server.\n")
-    app.run(debug=False, port=5000)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
