@@ -16,7 +16,10 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 API_KEY = os.getenv("API_KEY")
-client = genai.Client(api_key=API_KEY) if API_KEY else None
+client = genai.Client(
+    api_key=API_KEY,
+    http_options=types.HttpOptions(api_version="v1beta")
+) if API_KEY else None
 
 # ============================================================
 # LOAD UNIVERSITY DATA
