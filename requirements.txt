@@ -1,0 +1,6 @@
+google-genai
+Flask
+Flask-Cors
+python-dotenv
+pandas
+openpyxl
