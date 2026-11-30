@@ -3,12 +3,16 @@
 An AI-powered course guidance chatbot for prospective students of Somaiya Vidyavihar University. Built with Python, Flask, Google Gemini, and a structured Excel course dataset.
 
 <p align="center">
+  <a href="https://somaiya-ai-counselor.vercel.app/">
+    <img src="https://img.shields.io/badge/Live%20Demo-Test%20Project-B7202E?style=for-the-badge" alt="Test Project — Live Demo" />
+  </a>
+  &nbsp;
   <a href="https://vercel.com/new">
     <img src="https://img.shields.io/badge/Deploy%20with-Vercel-black?style=for-the-badge&logo=vercel" alt="Deploy to Vercel" />
   </a>
 </p>
 
-> **Live demo:** The public **Test Project** button will be added here after the first deployment is completed and the live URL is verified. Use the Deploy to Vercel button above, or import the repository at https://vercel.com/new.
+**Live Demo:** [https://somaiya-ai-counselor.vercel.app/](https://somaiya-ai-counselor.vercel.app/)
 
 ## Overview
 
@@ -135,7 +139,7 @@ Open [http://localhost:5000](http://localhost:5000). Flask serves the interface 
 
 The Vercel Hobby plan is free for personal, non-commercial projects within its usage limits. See [current Hobby plan limits](https://vercel.com/docs/plans/hobby). If Vercel asks for a payment method or upgrade, do not pay; stop and check the prompt.
 
-The public **Test Project** badge will be added only after the deployed chatbot has been tested successfully.
+The live **Test Project** badge above opens the deployed chatbot. The demo has been checked using the health endpoint and a successful chat request.
 
 ## API Endpoints
 
