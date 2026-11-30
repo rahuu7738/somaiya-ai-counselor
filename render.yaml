@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: somaiya-ai-counselor
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn chatbot:app
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEY
+        sync: false
