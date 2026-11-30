@@ -4,7 +4,7 @@ An AI-powered course guidance chatbot for prospective students of Somaiya Vidyav
 
 <p align="center">
   <a href="https://vercel.com/new">
-    <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Vercel" />
+    <img src="https://img.shields.io/badge/Deploy%20with-Vercel-black?style=for-the-badge&logo=vercel" alt="Deploy to Vercel" />
   </a>
 </p>
 
@@ -65,9 +65,9 @@ The frontend calls the relative `/chat` endpoint. This lets the same code work l
 ```text
 somaiya-ai-counselor/
 ├── chatbot.py              # Flask routes, Gemini integration, sessions
-├── index.html              # Responsive chat UI and browser-side API calls
+├── index.html              # Local copy of the responsive chat UI
 ├── somaiya_courses.xlsx    # Course dataset used as model context
-├── requirements.txt        # Python dependencies, including Gunicorn
+├── requirements.txt        # Python dependencies
 ├── index.py                # Vercel entry point for the Flask app
 ├── public/index.html       # Static chatbot interface
 ├── .gitignore              # Excludes secrets and local environment
