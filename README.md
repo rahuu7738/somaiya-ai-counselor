@@ -30,7 +30,7 @@ Somaiya AI Counselor is an NLP-based conversational project that lets students e
 - **Per-session chat state** with a three-warning communication policy.
 - **REST API** with chat and health-check endpoints.
 - **Responsive chat interface** built with HTML, CSS, and JavaScript.
-- **Production deployment setup** using Gunicorn and a Vercel Blueprint.
+- **Serverless deployment** using Vercel's Python runtime and the repository's `vercel.json` configuration.
 
 ## Technology Stack
 
@@ -39,33 +39,35 @@ Somaiya AI Counselor is an NLP-based conversational project that lets students e
 | Python | Backend application |
 | Google Gemini API | Conversational AI |
 | Flask | Web server and REST API |
-| Gunicorn | Production WSGI server |
 | Pandas / OpenPyXL | Read the Excel course dataset |
 | HTML / CSS / JavaScript | Chat interface |
 | python-dotenv | Local environment configuration |
-| Vercel | Cloud hosting blueprint |
+| Vercel Python runtime | Hosts the Flask WSGI application as a serverless function |
+| Vercel CDN | Serves the static frontend from `public/` |
 
 ## Architecture
 
 ```text
 Student browser
      |
-     v
-Flask serves index.html
+     +---- GET / ----------------------> Vercel CDN
+     |                                    public/index.html
      |
-     v
-POST /chat  --------------------> Google Gemini API
-     |                                  ^
-     v                                  |
-Course context <--- somaiya_courses.xlsx
+     +---- POST /chat ----------------> Vercel Python Function
+     |                                    index.py -> chatbot.py
+     |                                         |
+     |                                         +----> Google Gemini API
+     |                                         |
+     |                                         +----> somaiya_courses.xlsx
+     |                                                (bundled with function)
+     |<---------------- JSON reply ---------------+
      |
-     v
-JSON response to browser
-
-GET /health  ---> service status and course count
+     +---- GET /health ---------------> Flask health endpoint
 ```
 
-The frontend calls the relative `/chat` endpoint. This lets the same code work locally and on the deployed domain without hardcoding localhost or a separate API host.
+On Vercel, `public/index.html` is served by the CDN while `/chat` and `/health` are handled by the Flask application. Locally, Flask serves `public/index.html` through its `/` route. Both use the same origin and the frontend posts to the relative `/chat` path.
+
+The frontend calls the relative `/chat` endpoint, so the same UI works locally and on the deployed domain without hardcoding a backend URL.
 
 ## Project Structure
 
@@ -74,9 +76,10 @@ somaiya-ai-counselor/
 ├── chatbot.py              # Flask routes, Gemini integration, sessions
 ├── index.html              # Local copy of the responsive chat UI
 ├── somaiya_courses.xlsx    # Course dataset used as model context
-├── requirements.txt        # Python dependencies
-├── index.py                # Vercel entry point for the Flask app
-├── public/index.html       # Static chatbot interface
+├── requirements.txt        # Python runtime dependencies
+├── index.py                # Vercel entry point exposing the Flask app
+├── vercel.json             # Function region, dataset inclusion, timeout
+├── public/index.html       # Frontend served by Vercel's CDN
 ├── .gitignore              # Excludes secrets and local environment
 └── README.md               # Project documentation
 ```
@@ -140,7 +143,7 @@ Open [http://localhost:5000](http://localhost:5000). Flask serves the interface 
 6. Open the generated `*.vercel.app` URL. Check `/health` returns `status: running` and `ai_configured: true`.
 7. Send a test message in the chat UI to verify Gemini responses.
 
-The Vercel Hobby plan is free for personal, non-commercial projects within its usage limits. See [current Hobby plan limits](https://vercel.com/docs/plans/hobby). If Vercel asks for a payment method or upgrade, do not pay; stop and check the prompt.
+The Vercel Hobby plan is free for personal, non-commercial projects within its usage limits. It is suitable for a student portfolio demo, not a commercial production service. Review [Hobby plan limits](https://vercel.com/docs/plans/hobby) before sharing it widely. If Vercel asks for a payment method or upgrade, do not pay; stop and check the prompt.
 
 The live **Test Project** badge above opens the deployed chatbot. The demo has been checked using the health endpoint and a successful chat request.
 
